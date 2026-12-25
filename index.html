@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Lab</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6fa;
+  color: #25243a;
+}
+
+header {
+  background: white;
+  padding: 24px 7%;
+  border-bottom: 1px solid #e8e8ee;
+}
+
+header h1 {
+  margin: 0;
+  color: #6653c7;
+}
+
+header p {
+  color: #777;
+  margin-bottom: 0;
+}
+
+main {
+  max-width: 1050px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+
+h2 {
+  margin-top: 35px;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.card, .panel {
+  background: white;
+  border-radius: 14px;
+  padding: 22px;
+  border: 1px solid #eaeaf0;
+}
+
+.number {
+  font-size: 30px;
+  font-weight: bold;
+  color: #6653c7;
+}
+
+input, select, button {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  width: 100%;
+  margin: 7px 0;
+}
+
+button {
+  background: #6653c7;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #5140aa;
+}
+
+.entry {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+
+footer {
+  text-align: center;
+  padding: 30px;
+  color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Probability Lab.</h1>
+  <p>Observe. Calculate. Predict. Discover.</p>
+</header>
+
+<main>
+
+<h2>Research Dashboard</h2>
+
+<div class="cards">
+  <div class="card">
+    <p>Total observations</p>
+    <div class="number" id="total">0</div>
+  </div>
+
+  <div class="card">
+    <p>Successful outcomes</p>
+    <div class="number" id="success">0</div>
+  </div>
+
+  <div class="card">
+    <p>Observed probability</p>
+    <div class="number" id="rate">0%</div>
+  </div>
+</div>
+
+<h2>Data Collection</h2>
+
+<div class="panel">
+  <p>Record a new observation.</p>
+
+  <input id="event" placeholder="Experiment name">
+
+  <select id="result">
+    <option value="success">Success</option>
+    <option value="failure">Failure</option>
+  </select>
+
+  <button onclick="addObservation()">
+    Save observation
+  </button>
+</div>
+
+<h2>Probability Calculator</h2>
+
+<div class="panel">
+  <p>Calculate theoretical probability.</p>
+
+  <input id="favourable" type="number"
+    min="0" placeholder="Favourable outcomes">
+
+  <input id="possible" type="number"
+    min="1" placeholder="Total possible outcomes">
+
+  <button onclick="calculate()">
+    Calculate probability
+  </button>
+
+  <h3 id="answer">Result: —</h3>
+</div>
+
+<h2>Prediction Centre</h2>
+
+<div class="panel">
+  <p>Estimated success probability based on all recorded observations:</p>
+  <div class="number" id="prediction">0%</div>
+  <p id="predictionText">Record observations to begin.</p>
+</div>
+
+<h2>Observation History</h2>
+
+<div class="panel" id="history">
+  No observations yet.
+</div>
+
+<button onclick="clearData()">
+  Clear all observations
+</button>
+
+</main>
+
+<footer>
+  Probability Lab © 2026 | Personal Research Project
+</footer>
+
+<script>
+
+let observations = JSON.parse(
+  localStorage.getItem("observations") || "[]"
+);
+
+function updateDashboard() {
+  let total = observations.length;
+
+  let successful = observations.filter(
+    item => item.result === "success"
+  ).length;
+
+  let probability = total
+    ? successful / total * 100
+    : 0;
+
+  document.getElementById("total").textContent = total;
+  document.getElementById("success").textContent = successful;
+  document.getElementById("rate").textContent =
+    probability.toFixed(1) + "%";
+
+  document.getElementById("prediction").textContent =
+    probability.toFixed(1) + "%";
+
+  document.getElementById("predictionText").textContent =
+    total ? "Based on " + total + " recorded observations."
+    : "Record observations to begin.";
+
+  let history = document.getElementById("history");
+
+  history.innerHTML = observations.length
+    ? ""
+    : "No observations yet.";
+
+  observations.forEach(item => {
+    let entry = document.createElement("div");
+    entry.className = "entry";
+    entry.textContent =
+      item.date + " — " + item.event + " — " + item.result;
+    history.appendChild(entry);
+  });
+
+  localStorage.setItem(
+    "observations",
+    JSON.stringify(observations)
+  );
+}
+
+function addObservation() {
+  let event = document.getElementById("event").value.trim();
+  let result = document.getElementById("result").value;
+
+  if (!event) {
+    alert("Please enter an experiment name.");
+    return;
+  }
+
+  observations.push({
+    event: event,
+    result: result,
+    date: new Date().toLocaleDateString()
+  });
+
+  document.getElementById("event").value = "";
+
+  updateDashboard();
+}
+
+function calculate() {
+  let favourable = Number(
+    document.getElementById("favourable").value
+  );
+
+  let possible = Number(
+    document.getElementById("possible").value
+  );
+
+  if (
+    document.getElementById("favourable").value === "" ||
+    document.getElementById("possible").value === "" ||
+    !Number.isInteger(favourable) ||
+    !Number.isInteger(possible) ||
+    possible <= 0 ||
+    favourable < 0 ||
+    favourable > possible
+  ) {
+    document.getElementById("answer").textContent =
+      "Please enter valid whole numbers.";
+    return;
+  }
+
+  let probability = favourable / possible * 100;
+
+  document.getElementById("answer").textContent =
+    "Probability: " + probability.toFixed(2) + "%";
+}
+
+function clearData() {
+  if (confirm("Delete all observations?")) {
+    observations = [];
+    updateDashboard();
+  }
+}
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
